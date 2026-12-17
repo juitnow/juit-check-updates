@@ -22,7 +22,7 @@
   "author": "Team Juit <developers@juit.com>",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/juitnow/juit-check-updates.git"
+    "url": "https://github.com/juitnow/juit-check-updates.git"
   },
   "bin": {
     "check-updates": "./dist/main.js"
