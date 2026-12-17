@@ -5,7 +5,7 @@ import { Updater } from '../src/updater.ts'
 import { VersionsCache } from '../src/versions.ts'
 
 describe('Dependencies Updater', () => {
-  const scriptFile = plug.resolve('./src/main.mts')
+  const scriptFile = plug.resolve('./src/main.ts')
 
   it('should update a simple package', async () => {
     const tempdir: plug.AbsolutePath = plug.mkdtemp()
