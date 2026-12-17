@@ -4,7 +4,6 @@ import * as semver from 'semver'
 import { Updater } from '../src/updater.ts'
 import { VersionsCache } from '../src/versions.ts'
 
-
 describe('Dependencies Updater', () => {
   const scriptFile = plug.resolve('./src/main.mts')
 
@@ -32,8 +31,10 @@ describe('Dependencies Updater', () => {
       const originalVersion = semver.minVersion(original.dependencies.typescript)!
       const modifiedVersion = semver.minVersion(modified.dependencies.typescript)!
       const comparison = semver.compare(modifiedVersion, originalVersion)
-      expect(comparison, `New version ${modifiedVersion} is not greater than old version ${originalVersion}`)
-          .toBeGreaterThan(0)
+      expect(
+        comparison,
+        `New version ${modifiedVersion} is not greater than old version ${originalVersion}`,
+      ).toBeGreaterThan(0)
     } finally {
       await plug.rmrf(tempdir)
     }
@@ -61,16 +62,20 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'package-release.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = [ '0.9', '0.8', '0.7' ]
-    ;(cache as any)._cache['test-dep+prerelease'] = [ '1.0.0-beta.2', '1.0.0-beta.1' ]
+    ;(cache as any)._cache['test-dep'] = ['0.9', '0.8', '0.7']
+    ;(cache as any)._cache['test-dep+prerelease'] = ['1.0.0-beta.2', '1.0.0-beta.1']
 
-    const updater = new Updater(source, {
-      bump: 'patch',
-      debug: false,
-      quick: false,
-      strict: false,
-      workspaces: false,
-    }, cache)
+    const updater = new Updater(
+      source,
+      {
+        bump: 'patch',
+        debug: false,
+        quick: false,
+        strict: false,
+        workspaces: false,
+      },
+      cache,
+    )
 
     await updater.init()
     await updater.update()
@@ -82,16 +87,20 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'package-prerelease.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = [ '0.9', '0.8', '0.7' ]
-    ;(cache as any)._cache['test-dep+prerelease'] = [ '1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1' ]
+    ;(cache as any)._cache['test-dep'] = ['0.9', '0.8', '0.7']
+    ;(cache as any)._cache['test-dep+prerelease'] = ['1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1']
 
-    const updater = new Updater(source, {
-      bump: 'patch',
-      debug: false,
-      quick: false,
-      strict: false,
-      workspaces: false,
-    }, cache)
+    const updater = new Updater(
+      source,
+      {
+        bump: 'patch',
+        debug: false,
+        quick: false,
+        strict: false,
+        workspaces: false,
+      },
+      cache,
+    )
 
     await updater.init()
     await updater.update()
@@ -103,16 +112,20 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'package-prerelease.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = [ '1.1.0', '1.0.0', '0.9.0', '0.8.0', '0.7.0' ]
-    ;(cache as any)._cache['test-dep+prerelease'] = [ '1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1' ]
+    ;(cache as any)._cache['test-dep'] = ['1.1.0', '1.0.0', '0.9.0', '0.8.0', '0.7.0']
+    ;(cache as any)._cache['test-dep+prerelease'] = ['1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1']
 
-    const updater = new Updater(source, {
-      bump: 'patch',
-      debug: false,
-      quick: false,
-      strict: false,
-      workspaces: false,
-    }, cache)
+    const updater = new Updater(
+      source,
+      {
+        bump: 'patch',
+        debug: false,
+        quick: false,
+        strict: false,
+        workspaces: false,
+      },
+      cache,
+    )
 
     await updater.init()
     await updater.update()

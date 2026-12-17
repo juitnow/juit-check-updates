@@ -87,26 +87,16 @@ const { _: args, ...opts } = yargsParser(process.argv.slice(2), {
     'strip-dashed': true,
   },
   alias: {
-    'bump': [ 'b' ],
-    'debug': [ 'd' ],
-    'dry-run': [ 'x' ],
-    'help': [ 'h' ],
-    'quick': [ 'q' ],
-    'strict': [ 's' ],
-    'version': [ 'v' ],
+    'bump': ['b'],
+    'debug': ['d'],
+    'dry-run': ['x'],
+    'help': ['h'],
+    'quick': ['q'],
+    'strict': ['s'],
+    'version': ['v'],
   },
-  string: [ 'bump' ],
-  boolean: [
-    'align',
-    'debug',
-    'dry-run',
-    'help',
-    'errors',
-    'quick',
-    'strict',
-    'version',
-    'workspaces',
-  ],
+  string: ['bump'],
+  boolean: ['align', 'debug', 'dry-run', 'help', 'errors', 'quick', 'strict', 'version', 'workspaces'],
 })
 
 /* Preliminiary stuff before checking options */
@@ -127,16 +117,32 @@ const options: UpdaterOptions = {
 }
 
 /* Process each option, one by one */
-for (const [ key, value ] of Object.entries(opts)) {
+for (const [key, value] of Object.entries(opts)) {
   switch (key) {
-    case 'align': align = !! value; break
-    case 'bump': options.bump = releaseType(value); break
-    case 'debug': options.debug = !! value; break
-    case 'dry-run': dryRun = !! value; break
-    case 'errors': errors = !! value; break
-    case 'quick': options.quick = !! value; break
-    case 'strict': options.strict = !! value; break
-    case 'workspaces': options.workspaces = !! value; break
+    case 'align':
+      align = !!value
+      break
+    case 'bump':
+      options.bump = releaseType(value)
+      break
+    case 'debug':
+      options.debug = !!value
+      break
+    case 'dry-run':
+      dryRun = !!value
+      break
+    case 'errors':
+      errors = !!value
+      break
+    case 'quick':
+      options.quick = !!value
+      break
+    case 'strict':
+      options.strict = !!value
+      break
+    case 'workspaces':
+      options.workspaces = !!value
+      break
     default:
       console.log(`${R}[ERROR]${X} Unsupported / unknown option: --${key}\n`)
       showHelp()
@@ -145,7 +151,7 @@ for (const [ key, value ] of Object.entries(opts)) {
 
 /* Normalize arguments and default to package.json in the current directory */
 const files = args.map((arg) => arg.toString())
-if (! files.length) files.push('package.json')
+if (!files.length) files.push('package.json')
 
 /* Process packages, one by one */
 try {
@@ -156,7 +162,7 @@ try {
     const updater = await new Updater(file, options, cache).init()
     await updater.update()
     if (align) updater.align()
-    if (! dryRun) await updater.write()
+    if (!dryRun) await updater.write()
     changed ||= updater.changed
   }
 

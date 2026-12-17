@@ -14,11 +14,7 @@ export class VersionsCache {
   }
 
   /** Return the available versions for a package, sorted */
-  getVersions(
-      name: string,
-      npmrc: Record<string, any>,
-      includePrerelease: boolean,
-  ): Promise<string[]> {
+  getVersions(name: string, npmrc: Record<string, any>, includePrerelease: boolean): Promise<string[]> {
     const key = includePrerelease ? name + '+prerelease' : name
 
     if (this._cache[key]) {
@@ -32,14 +28,13 @@ export class VersionsCache {
 
     /* we cache the promise, so that multiple concurrent requests for the same
      * package will generate only one http fetch request */
-    const promise = fetch.json(name, Object.assign({}, npmrc, { spec: name }))
-        .then((data: any) => {
-          return Object.entries(data.versions as Record<string, Record<string, any>>)
-              .filter(([ , info ]) => ! info['deprecated']) // no deprecated
-              .map(([ version ]) => version) // extract key (version)
-              .filter((version) => range.test(version)) // range match
-              .sort(semver.rcompare)
-        })
+    const promise = fetch.json(name, Object.assign({}, npmrc, { spec: name })).then((data: any) => {
+      return Object.entries(data.versions as Record<string, Record<string, any>>)
+        .filter(([, info]) => !info['deprecated']) // no deprecated
+        .map(([version]) => version) // extract key (version)
+        .filter((version) => range.test(version)) // range match
+        .sort(semver.rcompare)
+    })
     this._cache[key] = promise
     return promise
   }

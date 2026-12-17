@@ -59,10 +59,9 @@ Alternatively it can be invoked via `npx '@juit/check-updates'`.
 By default (unless `--no-errors` is specified) the exit code returned to the
 caller will be:
 
-* `0`: dependencies were updated and `package.json` was changed.
-* `255`: nothing was updated, no changes.
-* _any other_: error from NodeJS.
-
+- `0`: dependencies were updated and `package.json` was changed.
+- `255`: nothing was updated, no changes.
+- _any other_: error from NodeJS.
 
 Options
 -------
@@ -131,10 +130,8 @@ By default, when workspaces are present, versions will be aligned to the
 greates versions amongst all workspaces after (if specified) bumping. When
 `--no-align` is specified,
 
-
-
 Legal
 -----
 
-* [Copyright Notice](NOTICE.md)
-* [License](LICENSE.md)
+- [Copyright Notice](NOTICE.md)
+- [License](LICENSE.md)

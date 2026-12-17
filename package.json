@@ -1,10 +1,41 @@
 {
   "name": "@juit/check-updates",
   "version": "4.0.0",
-  "type": "module",
   "description": "Small and fast utility to update package dependencies",
-  "author": "Team Juit <developers@juit.com>",
+  "keywords": [
+    "check",
+    "dependencies",
+    "management",
+    "ncu",
+    "npm",
+    "package.json",
+    "updater",
+    "updates",
+    "upgrades",
+    "version"
+  ],
+  "homepage": "https://github.com/juitnow/juit-check-updates#readme",
+  "bugs": {
+    "url": "https://github.com/juitnow/juit-check-updates/issues"
+  },
   "license": "Apache-2.0",
+  "author": "Team Juit <developers@juit.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/juitnow/juit-check-updates.git"
+  },
+  "bin": {
+    "check-updates": "./dist/main.mjs"
+  },
+  "directories": {
+    "test": "test"
+  },
+  "files": [
+    "*.md",
+    "dist/",
+    "src/"
+  ],
+  "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -19,9 +50,6 @@
         "default": "./dist/index.mjs"
       }
     }
-  },
-  "bin": {
-    "check-updates": "./dist/main.mjs"
   },
   "scripts": {
     "build": "plug",
@@ -48,33 +76,5 @@
     "@types/npm-registry-fetch": "^8.0.9",
     "@types/semver": "^7.8.0",
     "@types/yargs-parser": "^21.0.3"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/juitnow/juit-check-updates.git"
-  },
-  "bugs": {
-    "url": "https://github.com/juitnow/juit-check-updates/issues"
-  },
-  "homepage": "https://github.com/juitnow/juit-check-updates#readme",
-  "files": [
-    "*.md",
-    "dist/",
-    "src/"
-  ],
-  "directories": {
-    "test": "test"
-  },
-  "keywords": [
-    "check",
-    "dependencies",
-    "management",
-    "ncu",
-    "npm",
-    "package.json",
-    "updater",
-    "updates",
-    "upgrades",
-    "version"
-  ]
+  }
 }

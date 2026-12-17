@@ -2,7 +2,7 @@ name: Automatic Updates
 
 on:
   schedule:
-    - cron: "15 0 * * 5"
+    - cron: '15 0 * * 5'
   workflow_dispatch:
 
 permissions:
@@ -72,7 +72,7 @@ jobs:
           convert_markdown: true
           from: GitHub Actions <developers+github@juit.com>
           to: Juit Developers <developers+github@juit.com>
-          subject: "[${{ job.status }}] ${{ github.workflow }} in ${{ github.repository }}"
+          subject: '[${{ job.status }}] ${{ github.workflow }} in ${{ github.repository }}'
           body: |
             The GitHub Action "${{ github.workflow }}" in repository "${{ github.repository }}" ${{ job.status == 'cancelled' && 'was canceled' || 'has failed' }}.
 
