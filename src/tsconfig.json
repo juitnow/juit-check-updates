@@ -1,13 +1,12 @@
 {
   // Inherit options from the root configuration file
   "extends": "../tsconfig.json",
-  // Make sure we actually emit the transpiled files from here
+  // Only emit type declarations from here, ESBuild bundles our JavaScript
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": false,
     "declaration": true,
-    "sourceMap": true,
-    "declarationMap": true,
+    "emitDeclarationOnly": true,
     "outDir": "../dist"
   },
   // Only include what's in the sources here
