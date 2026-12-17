@@ -1,7 +1,7 @@
 import assert from 'node:assert'
 import { EventEmitter } from 'node:events'
-import { readFile, writeFile } from 'node:fs/promises'
-import { relative, resolve } from 'node:path'
+import { glob, readFile, writeFile } from 'node:fs/promises'
+import { join, relative, resolve } from 'node:path'
 
 import semver from 'semver'
 
@@ -128,7 +128,8 @@ export class Updater {
   }
 
   set version(version: string) {
-    assert(this._originalVersion && this._packageData, 'Updater not initialized')
+    assert(this._packageData, 'Updater not initialized')
+    if (!this._originalVersion) return // version-less packages stay so
 
     assert(
       semver.lte(this._originalVersion, version),
@@ -176,9 +177,10 @@ export class Updater {
 
     /* Read up our workspaces */
     if (this._options.workspaces && data.workspaces) {
-      for (const path of data.workspaces) {
-        const packageFile = resolve(this._packageFile, '..', path, 'package.json')
-        const updater = new Updater(packageFile, this._options, this._cache, this._workspaces)
+      const cwd = resolve(this._packageFile, '..')
+      const patterns = data.workspaces.map((path: string) => join(path, 'package.json'))
+      for await (const file of glob(patterns, { cwd, exclude: ['**/node_modules/**'] })) {
+        const updater = new Updater(resolve(cwd, file), this._options, this._cache, this._workspaces)
         this._children.push(await updater.init())
       }
     }
@@ -238,7 +240,7 @@ export class Updater {
     if (!this._options.strict) {
       const r = rangeString
       rangeString = `>=${version}${label}`
-      if (specifier === '~') rangeString += ` <${semver.inc(version, 'major')}`
+      if (specifier === '~') rangeString += ` <${parseInt(version) + 1}`
       this._debug(`Extending version for ${Y}${name}${X} from ${G}${r}${X} to ${G}${rangeString}${X}`)
     }
     const range = new semver.Range(rangeString)
