@@ -33,7 +33,8 @@
   "files": [
     "*.md",
     "dist/",
-    "src/"
+    "src/",
+    "!CLAUDE.md"
   ],
   "type": "module",
   "main": "./dist/index.js",
