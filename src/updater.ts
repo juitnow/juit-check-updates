@@ -9,10 +9,9 @@ import { B, G, R, X, Y, makeDebug } from './debug.ts'
 import { readNpmRc } from './npmrc.ts'
 
 import type { VersionsCache } from './versions.ts'
-import type { ReleaseType } from 'semver'
 
 export type UpdaterOptions = {
-  bump: ReleaseType | undefined
+  bump: 'major' | 'minor' | 'patch' | undefined
   debug: boolean
   quick: boolean
   strict: boolean
