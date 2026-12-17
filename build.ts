@@ -9,11 +9,37 @@ export default plugjs({
   /** Flag indicating whether linting/formatting errors should be fixed or not */
   fix: 'false',
 
-  /** Transpile all sources and produce some JavaScript code in 'dist' */
+  /** Generate type declarations and bundle our JavaScript code in 'dist' */
   async transpile(): Promise<void> {
     banner('Transpiling TypeScript Sources')
+
+    // Wipe old distribution
     if (isDirectory('dist')) await rmrf('dist')
+    // Check types and emit ".d.ts" files
     await tsc('src/tsconfig.json')
+    // Bundle our dependencies locally
+    await find('index.ts', 'main.ts', { directory: 'src' }).esbuild({
+      outdir: 'dist',
+      bundle: true,
+      minify: true,
+      sourcemap: true,
+      // optional dependency of "minipass-fetch", huge and never used by us
+      external: ['iconv-lite'],
+      // bundled CommonJS dependencies need "require" for NodeJS' own modules
+      banner: {
+        js: "import { createRequire as __cr } from 'node:module';const require=__cr(import.meta.url);",
+      },
+      // "main.js" imports "index.js", rather than bundling it all over again
+      plugins: [
+        {
+          name: 'external-index',
+          setup: (build) =>
+            build.onResolve({ filter: /^\.\/index\.ts$/ }, ({ kind }) =>
+              kind === 'entry-point' ? null : { path: './index.js', external: true },
+            ),
+        },
+      ],
+    })
   },
 
   /** Run all tests */
