@@ -56,10 +56,9 @@ class Workspaces {
   }
 
   update(name: string, version: string): void {
-    assert(this._versions[name], `Package "${name}" not registered`)
-    const oldVersion = this._versions[name] || '0.0.0'
+    const oldVersion = this._versions[name]
+    assert(oldVersion, `Package "${name}" not registered`)
     assert(semver.gte(version, oldVersion), `Package "${name}" new version ${version} less than old ${oldVersion}`)
-    if (semver.eq(version, oldVersion)) return
     this._versions[name] = version
     this._emitter.emit('update', name, version)
   }
@@ -95,10 +94,8 @@ export class Updater {
     this._children = []
 
     _workspaces.onUpdate((name, version) => {
-      if (!this._packageData) return
-
       for (const type of dependencyTypes) {
-        const dependencies = this._packageData[type]
+        const dependencies = this._packageData![type]
         if (!dependencies) continue
         if (!dependencies[name]) continue
         if (dependencies[name] === version) continue
@@ -212,7 +209,7 @@ export class Updater {
     assert(this._originalVersion, 'Updater not initialized')
 
     if (this._options.bump) {
-      this.version = semver.inc(this._originalVersion, this._options.bump) || this._originalVersion
+      this.version = semver.inc(this._originalVersion, this._options.bump)!
     }
   }
 

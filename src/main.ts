@@ -12,7 +12,6 @@ import { Updater, VersionsCache } from './index.ts'
 import type { UpdaterOptions } from './index.ts'
 
 function releaseType(releaseType: string): UpdaterOptions['bump'] {
-  if (releaseType === undefined) return
   if (releaseType === '') return 'patch'
   if (releaseType === 'major') return 'major'
   if (releaseType === 'minor') return 'minor'
