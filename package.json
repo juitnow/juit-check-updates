@@ -1,6 +1,6 @@
 {
   "name": "@juit/check-updates",
-  "version": "3.0.65",
+  "version": "4.0.0",
   "type": "module",
   "description": "Small and fast utility to update package dependencies",
   "author": "Team Juit <developers@juit.com>",
@@ -35,10 +35,15 @@
     "ini": "^7.0.0",
     "npm-registry-fetch": "^20.0.2",
     "semver": "^7.8.6",
-    "yargs-parser": "^22.0.0"
+    "yargs-parser": "^22.0.1"
   },
   "devDependencies": {
-    "@plugjs/build": "^0.7.20",
+    "@plugjs/cov8": "^0.7.23",
+    "@plugjs/expect5": "^0.7.23",
+    "@plugjs/oxc": "^0.1.24",
+    "@plugjs/plug": "^0.7.23",
+    "@plugjs/tsd": "^0.7.23",
+    "@plugjs/tsgo": "^0.1.12",
     "@types/ini": "^4.1.1",
     "@types/npm-registry-fetch": "^8.0.9",
     "@types/semver": "^7.8.0",
