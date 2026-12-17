@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --enable-source-maps
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -7,13 +7,11 @@ import { fileURLToPath } from 'node:url'
 import yargsParser from 'yargs-parser'
 
 import { B, G, K, R, X, Y, makeDebug } from './debug.ts'
-import { Updater } from './updater.ts'
-import { VersionsCache } from './versions.ts'
+import { Updater, VersionsCache } from './index.ts'
 
-import type { UpdaterOptions } from './updater.ts'
+import type { UpdaterOptions } from './index.ts'
 
-type ReleaseType = undefined | 'major' | 'minor' | 'patch'
-function releaseType(releaseType: string): ReleaseType {
+function releaseType(releaseType: string): UpdaterOptions['bump'] {
   if (releaseType === undefined) return
   if (releaseType === '') return 'patch'
   if (releaseType === 'major') return 'major'
