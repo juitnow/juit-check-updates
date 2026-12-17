@@ -85,8 +85,8 @@ export default plugjs({
       await find('**/*.ts', { directory: 'src' }) //
         .coverage('.coverage-data', {
           reportDir: 'coverage',
-          minimumCoverage: 70,
-          minimumFileCoverage: 60,
+          minimumCoverage: 100,
+          minimumFileCoverage: 100,
           reportUncoveredLines: this.reportUncoveredLines === 'true',
         })
     }
