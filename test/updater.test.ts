@@ -33,7 +33,7 @@ describe('Dependencies Updater', () => {
       const comparison = semver.compare(modifiedVersion, originalVersion)
       expect(
         comparison,
-        `New version ${modifiedVersion} is not greater than old version ${originalVersion}`,
+        `New version ${modifiedVersion.toString()} is not greater than old version ${originalVersion.toString()}`,
       ).toBeGreaterThan(0)
     } finally {
       await plug.rmrf(tempdir)

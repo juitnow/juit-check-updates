@@ -8,5 +8,5 @@ export const K = '\u001b[38;5;240m'
 
 /* Create our debug function */
 export function makeDebug(debug?: boolean): (...args: any[]) => void {
-  return debug ? (...args: any[]) => void (args.length && console.log(`${K}[DEBUG]${X}`, ...args)) : () => void 0
+  return debug ? (...args: any[]) => args.length && console.log(`${K}[DEBUG]${X}`, ...args) : () => void 0
 }

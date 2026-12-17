@@ -309,7 +309,7 @@ export class Updater {
 
     /* Simply return if no changes were detected or mark this as changed */
     if (this._options.debug) process.stdout.write('Updated with')
-    if (!changes.length) return void console.log(` ${R}no changes${X}`)
+    if (!changes.length) return console.log(` ${R}no changes${X}`)
     this._changed = true
 
     /* Really pretty print all our changed dependencies */

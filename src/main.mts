@@ -13,7 +13,7 @@ import { VersionsCache } from './versions.ts'
 import type { UpdaterOptions } from './updater.ts'
 
 type ReleaseType = undefined | 'major' | 'minor' | 'patch'
-function releaseType(releaseType: unknown): ReleaseType {
+function releaseType(releaseType: string): ReleaseType {
   if (releaseType === undefined) return
   if (releaseType === '') return 'patch'
   if (releaseType === 'major') return 'major'
