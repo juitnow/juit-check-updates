@@ -153,7 +153,7 @@ if (!files.length) files.push('package.json')
 
 /* Process packages, one by one */
 try {
-  const cache = new VersionsCache()
+  const cache = new VersionsCache(options.debug)
 
   let changed = false
   for (const file of files) {
