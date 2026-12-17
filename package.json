@@ -53,12 +53,6 @@
     "test": "plug test",
     "transpile": "plug transpile"
   },
-  "dependencies": {
-    "ini": "^7.0.0",
-    "npm-registry-fetch": "^20.0.2",
-    "semver": "^7.8.6",
-    "yargs-parser": "^22.0.1"
-  },
   "devDependencies": {
     "@plugjs/cov8": "^0.7.23",
     "@plugjs/expect5": "^0.7.23",
@@ -69,6 +63,10 @@
     "@types/ini": "^4.1.1",
     "@types/npm-registry-fetch": "^8.0.9",
     "@types/semver": "^7.8.0",
-    "@types/yargs-parser": "^21.0.3"
+    "@types/yargs-parser": "^21.0.3",
+    "ini": "^7.0.0",
+    "npm-registry-fetch": "^20.0.2",
+    "semver": "^7.8.6",
+    "yargs-parser": "^22.0.1"
   }
 }
