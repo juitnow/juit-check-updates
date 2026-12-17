@@ -1,7 +1,7 @@
 import fetch from 'npm-registry-fetch'
 import semver from 'semver'
 
-import { X, Y, makeDebug } from './debug'
+import { X, Y, makeDebug } from './debug.ts'
 
 /** Cache of versions */
 export class VersionsCache {
@@ -35,7 +35,7 @@ export class VersionsCache {
     const promise = fetch.json(name, Object.assign({}, npmrc, { spec: name }))
         .then((data: any) => {
           return Object.entries(data.versions as Record<string, Record<string, any>>)
-              .filter(([ , info ]) => ! info.deprecated) // no deprecated
+              .filter(([ , info ]) => ! info['deprecated']) // no deprecated
               .map(([ version ]) => version) // extract key (version)
               .filter((version) => range.test(version)) // range match
               .sort(semver.rcompare)

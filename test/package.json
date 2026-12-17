@@ -1,6 +1,7 @@
 {
   "name": "test-package",
   "version": "1.2.3",
+  "type": "module",
   "dependencies": {
     "typescript": "^4.0.0"
   }

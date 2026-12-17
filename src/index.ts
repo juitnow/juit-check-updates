@@ -1,6 +1,6 @@
 // coverage ignore file
-export type { UpdaterOptions } from './updater'
+export type { UpdaterOptions } from './updater.ts'
 
-export { readNpmRc } from './npmrc'
-export { Updater } from './updater'
-export { VersionsCache } from './versions'
+export { readNpmRc } from './npmrc.ts'
+export { Updater } from './updater.ts'
+export { VersionsCache } from './versions.ts'

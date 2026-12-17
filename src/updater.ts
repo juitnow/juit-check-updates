@@ -6,11 +6,11 @@ import { relative, resolve } from 'node:path'
 import semver from 'semver'
 
 
-import { B, G, R, X, Y, makeDebug } from './debug'
-import { readNpmRc } from './npmrc'
+import { B, G, R, X, Y, makeDebug } from './debug.ts'
+import { readNpmRc } from './npmrc.ts'
 
 import type { ReleaseType } from 'semver'
-import type { VersionsCache } from './versions'
+import type { VersionsCache } from './versions.ts'
 
 export type UpdaterOptions = {
   bump: ReleaseType | undefined,

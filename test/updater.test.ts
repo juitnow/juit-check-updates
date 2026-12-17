@@ -1,8 +1,8 @@
-import * as plug from '@plugjs/build'
+import * as plug from '@plugjs/plug'
 import * as semver from 'semver'
 
-import { Updater } from '../src/updater'
-import { VersionsCache } from '../src/versions'
+import { Updater } from '../src/updater.ts'
+import { VersionsCache } from '../src/versions.ts'
 
 
 describe('Dependencies Updater', () => {

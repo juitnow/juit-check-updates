@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url'
 
 import yargsParser from 'yargs-parser'
 
-import { B, G, K, R, X, Y, makeDebug } from './debug'
-import { Updater } from './updater'
-import { VersionsCache } from './versions'
+import { B, G, K, R, X, Y, makeDebug } from './debug.ts'
+import { Updater } from './updater.ts'
+import { VersionsCache } from './versions.ts'
 
-import type { UpdaterOptions } from './updater'
+import type { UpdaterOptions } from './updater.ts'
 
 type ReleaseType = undefined | 'major' | 'minor' | 'patch'
 function releaseType(releaseType: unknown): ReleaseType {
@@ -110,9 +110,9 @@ const { _: args, ...opts } = yargsParser(process.argv.slice(2), {
 })
 
 /* Preliminiary stuff before checking options */
-makeDebug(opts.debug)('Options:', { args, ...opts })
-if (opts.version) showVersion()
-if (opts.help) showHelp()
+makeDebug(opts['debug'])('Options:', { args, ...opts })
+if (opts['version']) showVersion()
+if (opts['help']) showHelp()
 
 /* Defaults */
 let align = true
@@ -155,7 +155,7 @@ try {
   for (const file of files) {
     const updater = await new Updater(file, options, cache).init()
     await updater.update()
-    if (align) await updater.align()
+    if (align) updater.align()
     if (! dryRun) await updater.write()
     changed ||= updater.changed
   }
