@@ -39,11 +39,14 @@ interface DependencyChange {
 }
 
 class Workspaces {
-  private _versions: Record<string, string> = {}
+  private _versions = new Map<string, string>()
   private _emitter = new EventEmitter().setMaxListeners(100)
 
+  /** Set while aligning versions, when packages must not be bumped */
+  aligning = false
+
   get length(): number {
-    return Object.entries(this._versions).length
+    return this._versions.size
   }
 
   onUpdate(handler: (name: string, version: string) => void): void {
@@ -51,26 +54,24 @@ class Workspaces {
   }
 
   register(name: string, version?: string): void {
-    assert(!this._versions[name], `Package "${name}" already registered`)
-    this._versions[name] = version || '0.0.0'
+    assert(!this._versions.has(name), `Package "${name}" already registered`)
+    this._versions.set(name, version || '0.0.0')
   }
 
   update(name: string, version: string): void {
-    const oldVersion = this._versions[name]
+    const oldVersion = this._versions.get(name)
     assert(oldVersion, `Package "${name}" not registered`)
     assert(semver.gte(version, oldVersion), `Package "${name}" new version ${version} less than old ${oldVersion}`)
-    this._versions[name] = version
+    this._versions.set(name, version)
     this._emitter.emit('update', name, version)
   }
 
   has(name: string): boolean {
-    return !!this._versions[name]
+    return this._versions.has(name)
   }
 
-  *[Symbol.iterator](): Generator<[name: string, version: string]> {
-    for (const [name, version] of Object.entries(this._versions)) {
-      yield [name, version]
-    }
+  [Symbol.iterator](): Iterator<[name: string, version: string]> {
+    return this._versions.entries()
   }
 }
 
@@ -101,14 +102,12 @@ export class Updater {
         if (dependencies[name] === version) continue
 
         // Only set version for dependencies that are in semver-range format
-        try {
-          new semver.Range(dependencies[name])
+        if (semver.validRange(dependencies[name])) {
           dependencies[name] = version
           this._changed = true
           this._bump()
-        } catch {
+        } else {
           this._debug(`Not updating dependency ${Y}${name}${X} with non-semver range ${G}${dependencies[name]}${X}`)
-          continue
         }
       }
     })
@@ -162,11 +161,11 @@ export class Updater {
     const data = (this._packageData = JSON.parse(json))
     assert(
       data && typeof data === 'object' && !Array.isArray(data),
-      `File ${this.packageFile} is not a valid "pacakge.json" file`,
+      `File ${this.packageFile} is not a valid "package.json" file`,
     )
 
-    /* Parse the ".npmrc" relative to the package file */
-    const npmrc = await readNpmRc(this._packageFile)
+    /* Parse the ".npmrc" relative to the package file (workspaces use their root's one) */
+    this._npmRc ??= await readNpmRc(this._packageFile)
 
     /* Register this package in our workspaces and set the original version */
     if (data.name) this._workspaces.register(data.name, data.version)
@@ -175,16 +174,15 @@ export class Updater {
     /* Read up our workspaces */
     if (this._options.workspaces && data.workspaces) {
       const cwd = resolve(this._packageFile, '..')
-      const patterns = data.workspaces.map((path: string) => join(path, 'package.json'))
+      const workspaces: string[] = data.workspaces.packages ?? data.workspaces
+      const patterns = workspaces.map((path) => join(path, 'package.json'))
       for await (const file of glob(patterns, { cwd, exclude: ['**/node_modules/**'] })) {
         const updater = new Updater(resolve(cwd, file), this._options, this._cache, this._workspaces)
+        updater._npmRc = this._npmRc
         this._children.push(await updater.init())
       }
     }
 
-    /* Done */
-    this._packageData = data
-    this._npmRc = npmrc
     return this
   }
 
@@ -201,15 +199,12 @@ export class Updater {
   }
 
   private _bump(): void {
-    if (this._originalVersion === false) {
-      console.log(`${Y}Not bumping version-less package${X}`)
-      return
-    }
+    if (!this._options.bump || this._workspaces.aligning) return
 
-    assert(this._originalVersion, 'Updater not initialized')
-
-    if (this._options.bump) {
+    if (this._originalVersion) {
       this.version = semver.inc(this._originalVersion, this._options.bump)!
+    } else {
+      console.log(`${Y}Not bumping version-less package${X}`)
     }
   }
 
@@ -230,7 +225,7 @@ export class Updater {
       return rangeString
     }
 
-    /* Extract specifier and version from the string range*/
+    /* Extract specifier and version from the string range */
     const [, specifier = '', version = '', , , label = ''] = match
 
     /* Extend range if not in strict mode */
@@ -243,7 +238,7 @@ export class Updater {
     const range = new semver.Range(rangeString)
 
     /* Get the highest matching RELEASE version and return it. If the dependency
-     * has a label, and a RELEASE version fullfills it, then we basically drop
+     * has a label, and a RELEASE version fulfills it, then we basically drop
      * any pre-release info and upgrade to RELEASE */
     const versions = await this._cache.getVersions(name, this._npmRc, false)
     for (const v of versions) {
@@ -252,7 +247,7 @@ export class Updater {
 
     /* If we're still here and the dependency is marked with a label, also try
      * pre-releases: this ensures we upgrade pre-releases up to the point of a
-     * new release version (which is catched above) */
+     * new release version (which is caught above) */
     if (label) {
       const versions = await this._cache.getVersions(name, this._npmRc, true)
       for (const v of versions) {
@@ -284,7 +279,7 @@ export class Updater {
     return (await Promise.all(promises)).filter((change): change is DependencyChange => !!change)
   }
 
-  /** Update dependencies and return the version number of this package */
+  /** Update the dependencies of this package and all its workspaces */
   async update(): Promise<void> {
     assert(this._packageData, 'Updater not initialized')
 
@@ -312,7 +307,7 @@ export class Updater {
 
     /* Really pretty print all our changed dependencies */
     changes.sort(({ name: a }, { name: b }) => (a < b ? -1 : a > b ? 1 : 0))
-    console.log(` ${R}${changes.length} changes${X}`)
+    console.log(` ${R}${changes.length} ${changes.length === 1 ? 'change' : 'changes'}${X}`)
     let lname = 0
     let ldeclared = 0
     let lupdated = 0
@@ -350,15 +345,17 @@ export class Updater {
     }
 
     if (!version) {
-      let aligned = '0.0.0'
+      let aligned = this.version || '0.0.0' // we might not have a name
       for (const [, version] of this._workspaces) {
         if (semver.gt(version, aligned)) aligned = version
       }
       version = aligned
     }
 
+    this._workspaces.aligning = true
     this.version = version
     for (const child of this._children) child.version = version
+    this._workspaces.aligning = false
     console.log(`Workspaces versions aligned to ${Y}${version}${X}`)
   }
 

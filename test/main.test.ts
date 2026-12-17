@@ -131,6 +131,15 @@ describe('Command Line', () => {
       expect(await run('package-release.json', '--no-errors')).toInclude({ code: 0 })
     })
 
+    it('should mention version-less packages only when bumping', async () => {
+      const file = 'package-versionless.json'
+      const data = JSON.stringify({ dependencies: { 'test-dep': '^1.0.0' } })
+      await plug.fs.writeFile(plug.resolve(tempdir, file), data)
+
+      expect((await run(file, '--dry-run')).stdout).not.toMatch('Not bumping')
+      expect((await run(file, '--dry-run', '--bump')).stdout).toMatch('Not bumping')
+    })
+
     it('should align workspaces unless told otherwise', async () => {
       const file = plug.resolve(tempdir, 'workspaces', 'package-glob.json')
       const versions = (): string[] => [
@@ -167,8 +176,11 @@ describe('Command Line', () => {
 
     it('should show the help and version', async () => {
       const { version } = plug.parseJson(plug.resolve('package.json'))
-      expect((await run('--help')).stdout).toMatch('--no-workspaces')
-      expect((await run('--version')).stdout).toEqual(`v${version}\n`)
+      const help = await run('--help')
+      expect(help.code).toEqual(0)
+      expect(help.stdout).toMatch('--no-workspaces')
+
+      expect(await run('--version')).toInclude({ code: 0, stdout: `v${version}\n` })
     })
   })
 })

@@ -3,24 +3,23 @@ import path from 'node:path'
 
 import { parse } from 'ini'
 
-function replaceEnvironmentVariable(token: string): string {
-  return token.replace(/^\$\{?([^}]*)\}?$/, (_match, ...vars: any[]) => {
-    return process.env[vars[0]] || ''
+/** Replace `${VAR}` and `${VAR?}` exactly like NPM does (see `env-replace.js` in `@npmcli/config`) */
+function replaceEnvironmentVariables(string: string): string {
+  return string.replace(/(?<!\\)(\\*)\$\{([^${}?]+)(\?)?\}/g, (match, escapes: string, name: string, optional) => {
+    if (escapes.length % 2) return match.slice((escapes.length + 1) / 2)
+    return escapes.slice(escapes.length / 2) + (process.env[name] ?? (optional ? '' : `\${${name}}`))
   })
 }
 
 async function readIniFile(filename: string): Promise<Record<string, any>> {
   try {
     const data = await fs.readFile(filename, 'utf8')
-    const npmrc = parse(data)
-
-    for (const key in npmrc) {
-      if (typeof npmrc[key] === 'string') {
-        npmrc[key] = replaceEnvironmentVariable(npmrc[key])
-      }
-    }
-
-    return npmrc
+    return Object.fromEntries(
+      Object.entries(parse(data)).map(([key, value]) => [
+        replaceEnvironmentVariables(key),
+        typeof value === 'string' ? replaceEnvironmentVariables(value) : value,
+      ]),
+    )
   } catch (error: any) {
     if (error.code === 'ENOENT') return {}
     throw error

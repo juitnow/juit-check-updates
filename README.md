@@ -24,16 +24,16 @@ Options:
   -v, --version        Show the version and exit.
 
   -b, --bump           Bump the version of the  package file when changes in the
-                       dependencies are found. Specifiy either "major",  "minor"
+                       dependencies are found. Specify either  "major",  "minor"
                        or "patch" (default) to indicate which version to bump.
 
   -s, --strict         Strictly  adhere to semver  rules for  tilde (~x.y.z) and
                        caret (^x.y.z) dependency ranges.
 
   -q, --quick          Consider dev/peer/optional dependency updates if and only
-                       if the main depenencies also had updates.
+                       if the main dependencies also had updates.
 
-  -d, --debug          Output debugging informations.
+  -d, --debug          Output debugging information.
 
   -x, --dry-run        Do not write package changes.
 
@@ -82,7 +82,7 @@ any version _above_ the one specified.
 
 The `--strict` flag makes the updater work with the strict definition of `~` or
 `^` ranges. See [here](https://nodesource.com/blog/semver-tilde-and-caret/) for
-more informations on range specifiers.
+more information on range specifiers.
 
 #### `--quick` (or `-q`)
 
@@ -98,7 +98,7 @@ files.
 
 #### `--debug` (or `-d`)
 
-Dump out lots of debugging informations while updating packages.
+Dump out lots of debugging information while updating packages.
 
 #### `--no-errors`
 

@@ -56,16 +56,24 @@ describe('NPM Configurations', () => {
     delete process.env['TEST_MISSING']
     await plug.fs.writeFile(
       plug.resolve(tempdir, '.npmrc'),
-      `//a/:_authToken=\${TEST_TOKEN}
-       //b/:_authToken=$TEST_TOKEN
+      `whole=\${TEST_TOKEN}
+       embedded=http://\${TEST_TOKEN}:\${TEST_TOKEN}/
+       \${TEST_TOKEN}-key=value
+       unbraced=$TEST_TOKEN
        missing=\${TEST_MISSING}
+       optional=\${TEST_MISSING?}
+       escaped=\\\${TEST_TOKEN}
        bool=true`,
     )
 
     expect(await readNpmRc(packageFile)).toEqual({
-      '//a/:_authToken': 'secret',
-      '//b/:_authToken': 'secret',
-      'missing': '',
+      'whole': 'secret',
+      'embedded': 'http://secret:secret/',
+      'secret-key': 'value',
+      'unbraced': '$TEST_TOKEN',
+      'missing': `\${TEST_MISSING}`,
+      'optional': '',
+      'escaped': `\${TEST_TOKEN}`,
       'bool': true,
     })
   })

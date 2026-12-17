@@ -2,6 +2,7 @@ import * as plug from '@plugjs/plug'
 
 import { Updater } from '../src/updater.ts'
 import { VersionsCache } from '../src/versions.ts'
+import { startRegistry } from './registry.ts'
 
 import type { UpdaterOptions } from '../src/updater.ts'
 
@@ -10,8 +11,8 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'resources', 'package-release.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = ['0.9', '0.8', '0.7']
-    ;(cache as any)._cache['test-dep+prerelease'] = ['1.0.0-beta.2', '1.0.0-beta.1']
+    ;(cache as any)._cache.set('test-dep', ['0.9', '0.8', '0.7'])
+    ;(cache as any)._cache.set('test-dep+prerelease', ['1.0.0-beta.2', '1.0.0-beta.1'])
 
     const updater = new Updater(
       source,
@@ -35,8 +36,8 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'resources', 'package-prerelease.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = ['0.9', '0.8', '0.7']
-    ;(cache as any)._cache['test-dep+prerelease'] = ['1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1']
+    ;(cache as any)._cache.set('test-dep', ['0.9', '0.8', '0.7'])
+    ;(cache as any)._cache.set('test-dep+prerelease', ['1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1'])
 
     const updater = new Updater(
       source,
@@ -60,8 +61,8 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'resources', 'package-prerelease.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = ['1.1.0', '1.0.0', '0.9.0', '0.8.0', '0.7.0']
-    ;(cache as any)._cache['test-dep+prerelease'] = ['1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1']
+    ;(cache as any)._cache.set('test-dep', ['1.1.0', '1.0.0', '0.9.0', '0.8.0', '0.7.0'])
+    ;(cache as any)._cache.set('test-dep+prerelease', ['1.1.0-beta.3', '1.0.0-beta.2', '1.0.0-beta.1'])
 
     const updater = new Updater(
       source,
@@ -85,7 +86,7 @@ describe('Dependencies Updater', () => {
     const source = plug.resolve('test', 'resources', 'package-tilde.json')
 
     const cache = new VersionsCache()
-    ;(cache as any)._cache['test-dep'] = ['2.0.0', '1.9.0', '1.2.5']
+    ;(cache as any)._cache.set('test-dep', ['2.0.0', '1.9.0', '1.2.5'])
 
     const updater = new Updater(
       source,
@@ -153,7 +154,7 @@ describe('Dependencies Updater', () => {
       }
 
       const cache = new VersionsCache()
-      Object.assign((cache as any)._cache, versions)
+      for (const [name, list] of Object.entries(versions)) (cache as any)._cache.set(name, list)
 
       return new Updater(
         plug.resolve(tempdir, 'package.json'),
@@ -290,6 +291,77 @@ describe('Dependencies Updater', () => {
       for (const directory of ['.', 'updated', 'dependant', 'pinned', 'protocol']) {
         expect(read(directory).version, directory).toEqual('1.1.0')
       }
+    })
+
+    it('should not bump workspaces while aligning them', async () => {
+      for (const version of ['1.0.0', '1.5.0']) {
+        const updater = await load(
+          {
+            '.': { name: 'root', version, workspaces: ['*'], dependencies: { b: '1.0.0' } },
+            'a': { name: 'a', version: '1.0.0', dependencies: { b: '1.0.0' } },
+            'b': { name: 'b', version: '1.0.0' },
+            'c': { name: 'c', version: '1.5.0', dependencies: { b: '1.0.0' } },
+          },
+          { bump: 'minor' },
+        )
+
+        await updater.update()
+        updater.align()
+        await updater.write()
+
+        for (const directory of ['.', 'a', 'b', 'c']) {
+          expect(read(directory).version, `${directory} with root ${version}`).toEqual('1.5.0')
+        }
+      }
+    })
+
+    it('should use the root ".npmrc" for workspaces', async () => {
+      const registry = await startRegistry({ 'test-dep': { '2.0.0': {} } })
+      try {
+        await plug.fs.writeFile(plug.resolve(tempdir, '.npmrc'), `registry=${registry.url}\n`)
+        const updater = await load({
+          '.': { name: 'root', workspaces: ['child'] },
+          'child': { name: 'child', dependencies: { 'test-dep': '^1.0.0' } },
+        })
+
+        await updater.update()
+        await updater.write()
+
+        expect(read('child').dependencies).toEqual({ 'test-dep': '^2.0.0' })
+      } finally {
+        registry.close()
+      }
+    })
+
+    it('should support workspaces declared as an object', async () => {
+      const updater = await load({
+        '.': { name: 'root', version: '1.0.0', workspaces: { packages: ['child'] } },
+        'child': { name: 'child', version: '1.2.0' },
+      })
+
+      updater.align()
+      expect(updater.version).toEqual('1.2.0')
+    })
+
+    it('should update dependencies named like object properties', async () => {
+      const updater = await load({ '.': { dependencies: { constructor: '^1.0.0' } } }, {}, { constructor: ['2.0.0'] })
+
+      await updater.update()
+      await updater.write()
+
+      expect(read().dependencies).toEqual({ constructor: '^2.0.0' })
+    })
+
+    it('should align workspaces to a nameless root package', async () => {
+      const updater = await load({
+        '.': { version: '5.0.0', workspaces: ['a', 'b'] },
+        'a': { name: 'a', version: '1.0.0' },
+        'b': { name: 'b', version: '1.2.0' },
+      })
+
+      updater.align()
+      await updater.write()
+      for (const directory of ['.', 'a', 'b']) expect(read(directory).version, directory).toEqual('5.0.0')
     })
 
     it('should align workspaces to a specific version', async () => {

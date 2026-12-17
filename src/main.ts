@@ -20,10 +20,6 @@ function releaseType(releaseType: string): UpdaterOptions['bump'] {
   process.exit(1)
 }
 
-/* ========================================================================== *
- * CALL UP MAIN() AND DEAL WITH THE ASYNC PROMISE IT RETURNS                  *
- * ========================================================================== */
-
 // coverage ignore next
 function showVersion(): never {
   const path = fileURLToPath(import.meta.url)
@@ -31,11 +27,11 @@ function showVersion(): never {
   const data = readFileSync(file, 'utf-8')
   const json = JSON.parse(data)
   console.log(`v${json.version}`)
-  process.exit(1)
+  process.exit(0)
 }
 
 // coverage ignore next
-function showHelp(): never {
+function showHelp(exitCode: number): never {
   console.log(`
 ${Y}Usage${X}:
   ${G}check-updates${X} [--options ...] [package.json ...]
@@ -46,16 +42,16 @@ ${Y}Options${X}:
   ${G}-v${X}, ${G}--version${X}        Show the version and exit.
 
   ${G}-b${X}, ${G}--bump${X}           Bump the version of the  package file when changes in the
-                       dependencies are found. Specifiy either "${B}major${X}",  "${B}minor${X}"
+                       dependencies are found. Specify either  "${B}major${X}",  "${B}minor${X}"
                        or "${B}patch${X}" ${K}(default)${X} to indicate which version to bump.
 
   ${G}-s${X}, ${G}--strict${X}         Strictly  adhere to semver  rules for  tilde ${K}(~x.y.z)${X} and
                        caret ${K}(^x.y.z)${X} dependency ranges.
 
   ${G}-q${X}, ${G}--quick${X}          Consider dev/peer/optional dependency updates if and only
-                       if the main depenencies also had updates.
+                       if the main dependencies also had updates.
 
-  ${G}-d${X}, ${G}--debug${X}          Output debugging informations.
+  ${G}-d${X}, ${G}--debug${X}          Output debugging information.
 
   ${G}-x${X}, ${G}--dry-run${X}        Do not write package changes.
 
@@ -73,7 +69,7 @@ ${Y}Remarks${X}:
   files are specified,  the default is to process  the ${B}package.json${X}  file in the
   current directory.
 `)
-  process.exit(1)
+  process.exit(exitCode)
 }
 
 /* Parse command line arguments */
@@ -96,10 +92,10 @@ const { _: args, ...opts } = yargsParser(process.argv.slice(2), {
   boolean: ['align', 'debug', 'dry-run', 'help', 'errors', 'quick', 'strict', 'version', 'workspaces'],
 })
 
-/* Preliminiary stuff before checking options */
+/* Preliminary stuff before checking options */
 makeDebug(opts['debug'])('Options:', { args, ...opts })
 if (opts['version']) showVersion()
-if (opts['help']) showHelp()
+if (opts['help']) showHelp(0)
 
 /* Defaults */
 let align = true
@@ -142,7 +138,7 @@ for (const [key, value] of Object.entries(opts)) {
       break
     default:
       console.log(`${R}[ERROR]${X} Unsupported / unknown option: --${key}\n`)
-      showHelp()
+      showHelp(1)
   }
 }
 

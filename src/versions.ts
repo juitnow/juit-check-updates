@@ -5,21 +5,21 @@ import { X, Y, makeDebug } from './debug.ts'
 
 /** Cache of versions */
 export class VersionsCache {
-  private _cache: Record<string, Promise<string[]>>
+  private _cache = new Map<string, Promise<string[]>>()
   private _debug: (...args: any) => void
 
   constructor(debug: boolean = false) {
     this._debug = makeDebug(debug)
-    this._cache = {}
   }
 
   /** Return the available versions for a package, sorted */
   getVersions(name: string, npmrc: Record<string, any>, includePrerelease: boolean): Promise<string[]> {
     const key = includePrerelease ? name + '+prerelease' : name
 
-    if (this._cache[key]) {
+    const cached = this._cache.get(key)
+    if (cached) {
       this._debug(`Returning cached versions for ${Y}${name}${X}`)
-      return this._cache[key]!
+      return cached
     }
 
     this._debug(`Retrieving versions for package ${Y}${name}${X}`)
@@ -35,7 +35,7 @@ export class VersionsCache {
         .filter((version) => range.test(version)) // range match
         .sort(semver.rcompare)
     })
-    this._cache[key] = promise
+    this._cache.set(key, promise)
     return promise
   }
 }
