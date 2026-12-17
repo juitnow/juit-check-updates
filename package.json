@@ -1,65 +1,7 @@
 {
   "name": "@juit/check-updates",
-  "version": "3.0.65",
-  "type": "module",
+  "version": "4.0.0",
   "description": "Small and fast utility to update package dependencies",
-  "author": "Team Juit <developers@juit.com>",
-  "license": "Apache-2.0",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "require": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.cjs"
-      },
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.mjs"
-      }
-    }
-  },
-  "bin": {
-    "check-updates": "./dist/main.mjs"
-  },
-  "scripts": {
-    "build": "plug",
-    "coverage": "plug coverage",
-    "dev": "plug coverage -w src -w test",
-    "lint": "plug lint",
-    "test": "plug test",
-    "transpile": "plug transpile"
-  },
-  "dependencies": {
-    "ini": "^7.0.0",
-    "npm-registry-fetch": "^20.0.2",
-    "semver": "^7.8.6",
-    "yargs-parser": "^22.0.0"
-  },
-  "devDependencies": {
-    "@plugjs/build": "^0.7.20",
-    "@types/ini": "^4.1.1",
-    "@types/npm-registry-fetch": "^8.0.9",
-    "@types/semver": "^7.8.0",
-    "@types/yargs-parser": "^21.0.3"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/juitnow/juit-check-updates.git"
-  },
-  "bugs": {
-    "url": "https://github.com/juitnow/juit-check-updates/issues"
-  },
-  "homepage": "https://github.com/juitnow/juit-check-updates#readme",
-  "files": [
-    "*.md",
-    "dist/",
-    "src/"
-  ],
-  "directories": {
-    "test": "test"
-  },
   "keywords": [
     "check",
     "dependencies",
@@ -71,5 +13,63 @@
     "updates",
     "upgrades",
     "version"
-  ]
+  ],
+  "homepage": "https://github.com/juitnow/juit-check-updates#readme",
+  "bugs": {
+    "url": "https://github.com/juitnow/juit-check-updates/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Team Juit <developers@juit.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/juitnow/juit-check-updates.git"
+  },
+  "bin": {
+    "check-updates": "./dist/main.js"
+  },
+  "directories": {
+    "test": "test"
+  },
+  "files": [
+    "*.md",
+    "dist/",
+    "src/",
+    "!CLAUDE.md"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "plug",
+    "coverage": "plug coverage",
+    "dev": "plug coverage -w src -w test",
+    "lint": "plug lint",
+    "test": "plug test",
+    "transpile": "plug transpile"
+  },
+  "devDependencies": {
+    "@plugjs/cov8": "^0.7.23",
+    "@plugjs/expect5": "^0.7.23",
+    "@plugjs/oxc": "^0.1.24",
+    "@plugjs/plug": "^0.7.23",
+    "@plugjs/tsgo": "^0.1.12",
+    "@types/ini": "^4.1.1",
+    "@types/npm-registry-fetch": "^8.0.9",
+    "@types/semver": "^7.8.0",
+    "@types/yargs-parser": "^21.0.3",
+    "ini": "^7.0.0",
+    "npm-registry-fetch": "^20.0.2",
+    "semver": "^7.8.6",
+    "yargs-parser": "^22.0.1"
+  },
+  "engines": {
+    "node": ">=22.14"
+  }
 }

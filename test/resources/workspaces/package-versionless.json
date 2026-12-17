@@ -1,0 +1,5 @@
+{
+  "name": "test-root",
+  "private": true,
+  "workspaces": ["packages/a", "packages/b"]
+}

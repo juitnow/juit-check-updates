@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --enable-source-maps
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -6,15 +6,12 @@ import { fileURLToPath } from 'node:url'
 
 import yargsParser from 'yargs-parser'
 
-import { B, G, K, R, X, Y, makeDebug } from './debug'
-import { Updater } from './updater'
-import { VersionsCache } from './versions'
+import { B, G, K, R, X, Y, makeDebug } from './debug.ts'
+import { Updater, VersionsCache } from './index.ts'
 
-import type { UpdaterOptions } from './updater'
+import type { UpdaterOptions } from './index.ts'
 
-type ReleaseType = undefined | 'major' | 'minor' | 'patch'
-function releaseType(releaseType: unknown): ReleaseType {
-  if (releaseType === undefined) return
+function releaseType(releaseType: string): UpdaterOptions['bump'] {
   if (releaseType === '') return 'patch'
   if (releaseType === 'major') return 'major'
   if (releaseType === 'minor') return 'minor'
@@ -23,10 +20,6 @@ function releaseType(releaseType: unknown): ReleaseType {
   process.exit(1)
 }
 
-/* ========================================================================== *
- * CALL UP MAIN() AND DEAL WITH THE ASYNC PROMISE IT RETURNS                  *
- * ========================================================================== */
-
 // coverage ignore next
 function showVersion(): never {
   const path = fileURLToPath(import.meta.url)
@@ -34,11 +27,11 @@ function showVersion(): never {
   const data = readFileSync(file, 'utf-8')
   const json = JSON.parse(data)
   console.log(`v${json.version}`)
-  process.exit(1)
+  process.exit(0)
 }
 
 // coverage ignore next
-function showHelp(): never {
+function showHelp(exitCode: number): never {
   console.log(`
 ${Y}Usage${X}:
   ${G}check-updates${X} [--options ...] [package.json ...]
@@ -49,16 +42,16 @@ ${Y}Options${X}:
   ${G}-v${X}, ${G}--version${X}        Show the version and exit.
 
   ${G}-b${X}, ${G}--bump${X}           Bump the version of the  package file when changes in the
-                       dependencies are found. Specifiy either "${B}major${X}",  "${B}minor${X}"
+                       dependencies are found. Specify either  "${B}major${X}",  "${B}minor${X}"
                        or "${B}patch${X}" ${K}(default)${X} to indicate which version to bump.
 
   ${G}-s${X}, ${G}--strict${X}         Strictly  adhere to semver  rules for  tilde ${K}(~x.y.z)${X} and
                        caret ${K}(^x.y.z)${X} dependency ranges.
 
   ${G}-q${X}, ${G}--quick${X}          Consider dev/peer/optional dependency updates if and only
-                       if the main depenencies also had updates.
+                       if the main dependencies also had updates.
 
-  ${G}-d${X}, ${G}--debug${X}          Output debugging informations.
+  ${G}-d${X}, ${G}--debug${X}          Output debugging information.
 
   ${G}-x${X}, ${G}--dry-run${X}        Do not write package changes.
 
@@ -76,7 +69,7 @@ ${Y}Remarks${X}:
   files are specified,  the default is to process  the ${B}package.json${X}  file in the
   current directory.
 `)
-  process.exit(1)
+  process.exit(exitCode)
 }
 
 /* Parse command line arguments */
@@ -87,32 +80,22 @@ const { _: args, ...opts } = yargsParser(process.argv.slice(2), {
     'strip-dashed': true,
   },
   alias: {
-    'bump': [ 'b' ],
-    'debug': [ 'd' ],
-    'dry-run': [ 'x' ],
-    'help': [ 'h' ],
-    'quick': [ 'q' ],
-    'strict': [ 's' ],
-    'version': [ 'v' ],
+    'bump': ['b'],
+    'debug': ['d'],
+    'dry-run': ['x'],
+    'help': ['h'],
+    'quick': ['q'],
+    'strict': ['s'],
+    'version': ['v'],
   },
-  string: [ 'bump' ],
-  boolean: [
-    'align',
-    'debug',
-    'dry-run',
-    'help',
-    'errors',
-    'quick',
-    'strict',
-    'version',
-    'workspaces',
-  ],
+  string: ['bump'],
+  boolean: ['align', 'debug', 'dry-run', 'help', 'errors', 'quick', 'strict', 'version', 'workspaces'],
 })
 
-/* Preliminiary stuff before checking options */
-makeDebug(opts.debug)('Options:', { args, ...opts })
-if (opts.version) showVersion()
-if (opts.help) showHelp()
+/* Preliminary stuff before checking options */
+makeDebug(opts['debug'])('Options:', { args, ...opts })
+if (opts['version']) showVersion()
+if (opts['help']) showHelp(0)
 
 /* Defaults */
 let align = true
@@ -127,36 +110,52 @@ const options: UpdaterOptions = {
 }
 
 /* Process each option, one by one */
-for (const [ key, value ] of Object.entries(opts)) {
+for (const [key, value] of Object.entries(opts)) {
   switch (key) {
-    case 'align': align = !! value; break
-    case 'bump': options.bump = releaseType(value); break
-    case 'debug': options.debug = !! value; break
-    case 'dry-run': dryRun = !! value; break
-    case 'errors': errors = !! value; break
-    case 'quick': options.quick = !! value; break
-    case 'strict': options.strict = !! value; break
-    case 'workspaces': options.workspaces = !! value; break
+    case 'align':
+      align = !!value
+      break
+    case 'bump':
+      options.bump = releaseType(value)
+      break
+    case 'debug':
+      options.debug = !!value
+      break
+    case 'dry-run':
+      dryRun = !!value
+      break
+    case 'errors':
+      errors = !!value
+      break
+    case 'quick':
+      options.quick = !!value
+      break
+    case 'strict':
+      options.strict = !!value
+      break
+    case 'workspaces':
+      options.workspaces = !!value
+      break
     default:
       console.log(`${R}[ERROR]${X} Unsupported / unknown option: --${key}\n`)
-      showHelp()
+      showHelp(1)
   }
 }
 
 /* Normalize arguments and default to package.json in the current directory */
 const files = args.map((arg) => arg.toString())
-if (! files.length) files.push('package.json')
+if (!files.length) files.push('package.json')
 
 /* Process packages, one by one */
 try {
-  const cache = new VersionsCache()
+  const cache = new VersionsCache(options.debug)
 
   let changed = false
   for (const file of files) {
     const updater = await new Updater(file, options, cache).init()
     await updater.update()
-    if (align) await updater.align()
-    if (! dryRun) await updater.write()
+    if (align) updater.align()
+    if (!dryRun) await updater.write()
     changed ||= updater.changed
   }
 

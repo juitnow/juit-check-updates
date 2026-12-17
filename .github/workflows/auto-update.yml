@@ -2,7 +2,7 @@ name: Automatic Updates
 
 on:
   schedule:
-    - cron: "15 0 * * 5"
+    - cron: '15 0 * * 5'
   workflow_dispatch:
 
 permissions:
@@ -45,10 +45,10 @@ jobs:
           echo "==============================================================="
           echo "Running update check on self..."
           echo "==============================================================="
-          node ./dist/main.mjs --bump || exit $(( $? == 255 ? 0 : $? ))
+          node --enable-source-maps ./dist/main.js --bump || exit $(( $? == 255 ? 0 : $? ))
 
           # If still here, just run a full package update and install dependencies
-          rm -rf node-modules package-lock.json
+          rm -rf node_modules package-lock.json
           npm install --ignore-scripts
 
           # Build our package
@@ -72,7 +72,7 @@ jobs:
           convert_markdown: true
           from: GitHub Actions <developers+github@juit.com>
           to: Juit Developers <developers+github@juit.com>
-          subject: "[${{ job.status }}] ${{ github.workflow }} in ${{ github.repository }}"
+          subject: '[${{ job.status }}] ${{ github.workflow }} in ${{ github.repository }}'
           body: |
             The GitHub Action "${{ github.workflow }}" in repository "${{ github.repository }}" ${{ job.status == 'cancelled' && 'was canceled' || 'has failed' }}.
 
