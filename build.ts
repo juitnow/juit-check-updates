@@ -2,12 +2,13 @@ import '@plugjs/cov8'
 import '@plugjs/expect5'
 import { oxc } from '@plugjs/oxc'
 import { banner, find, isDirectory, plugjs, rmrf } from '@plugjs/plug'
-import '@plugjs/tsd'
 import { tsc } from '@plugjs/tsgo'
 
 export default plugjs({
   /** Flag indicating whether linting/formatting errors should be fixed or not */
-  fix: 'false',
+  lintFix: 'false',
+  /** Flag indicating whether uncovered lines should be listed in the coverage report */
+  reportUncoveredLines: 'false',
 
   /** Generate type declarations and bundle our JavaScript code in 'dist' */
   async transpile(): Promise<void> {
@@ -46,7 +47,7 @@ export default plugjs({
   async test(): Promise<void> {
     banner('Running Tests')
     await rmrf('.coverage-data') // wipe existing coverage data
-    // await tsc('test/tsconfig.json', { noEmit: true }) // type check our tests
+    await tsc('test/tsconfig.json', { noEmit: true }) // type check our tests
     await find('**/*.test.*', { directory: 'test' }) // find all our test files
       .test({ coverageDir: '.coverage-data' }) // run tests
   },
@@ -57,11 +58,12 @@ export default plugjs({
       await this.test()
     } finally {
       banner('Preparing coverage report')
-      await find('**/*.ts', { directory: 'src', ignore: 'configs/*.ts' }) //
+      await find('**/*.ts', { directory: 'src' }) //
         .coverage('.coverage-data', {
           reportDir: 'coverage',
           minimumCoverage: 70,
           minimumFileCoverage: 60,
+          reportUncoveredLines: this.reportUncoveredLines === 'true',
         })
     }
   },
@@ -69,7 +71,7 @@ export default plugjs({
   /** Format and lint all our sources (optionally fixing them) */
   async lint(): Promise<void> {
     banner('Linting Sources')
-    await oxc({ fix: this.fix === 'true' })
+    await oxc({ fix: this.lintFix === 'true' })
   },
 
   /** Generate our exports from the list of transpiled files */
@@ -77,7 +79,7 @@ export default plugjs({
     await this.transpile()
 
     banner('Generating Exports')
-    await find('index.*', 'dts-generator.*', 'extra/**.*', { directory: 'dist' }).exports({})
+    await find('index.*', { directory: 'dist' }).exports({})
   },
 
   /** Default task: transpile, test and lint */
