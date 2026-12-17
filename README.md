@@ -127,8 +127,8 @@ various _package.json_ files. The `--no-workspaces` flag disables this.
 #### `--no-align`
 
 By default, when workspaces are present, versions will be aligned to the
-greates versions amongst all workspaces after (if specified) bumping. When
-`--no-align` is specified,
+greatest version amongst all workspaces after (if specified) bumping. When
+`--no-align` is specified, each package keeps its own version.
 
 Legal
 -----
