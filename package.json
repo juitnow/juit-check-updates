@@ -58,7 +58,6 @@
     "@plugjs/expect5": "^0.7.23",
     "@plugjs/oxc": "^0.1.24",
     "@plugjs/plug": "^0.7.23",
-    "@plugjs/tsd": "^0.7.23",
     "@plugjs/tsgo": "^0.1.12",
     "@types/ini": "^4.1.1",
     "@types/npm-registry-fetch": "^8.0.9",
