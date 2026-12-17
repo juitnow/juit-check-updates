@@ -1,8 +1,26 @@
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+
 import '@plugjs/cov8'
 import '@plugjs/expect5'
 import { oxc } from '@plugjs/oxc'
-import { banner, find, isDirectory, plugjs, rmrf } from '@plugjs/plug'
+import { banner, find, isDirectory, plugjs, resolve, rmrf } from '@plugjs/plug'
 import { tsc } from '@plugjs/tsgo'
+
+/** Write the licenses of all packages bundled in our JavaScript code */
+function writeLicenses(inputs: string[]): void {
+  const licenses = inputs.map((input) => {
+    const dir = /^.*node_modules\/(@[^/]+\/)?[^/]+/.exec(resolve('src', input))?.[0]
+    if (!dir) return '' // our own sources
+
+    const { name, version, license, author } = JSON.parse(readFileSync(`${dir}/package.json`, 'utf-8'))
+    const file = readdirSync(dir).find((file) => /^licen[cs]e/i.test(file))
+    const text = file ? readFileSync(`${dir}/${file}`, 'utf-8').trim() : `Copyright (c) ${author?.name || author}`
+    return `${name}@${version} (${license})\nhttps://www.npmjs.com/package/${name}/v/${version}\n\n${text}\n`
+  })
+
+  const unique = [...new Set(licenses)].filter(Boolean).sort()
+  writeFileSync('dist/LICENSES.txt', unique.join(`\n${'-'.repeat(80)}\n\n`))
+}
 
 export default plugjs({
   /** Flag indicating whether linting/formatting errors should be fixed or not */
@@ -26,6 +44,8 @@ export default plugjs({
       sourcemap: true,
       // optional dependency of "minipass-fetch", huge and never used by us
       external: ['iconv-lite'],
+      // "glob" is pre-bundled, use its sources so that we see what's inside it
+      alias: { glob: 'glob/raw' },
       // bundled CommonJS dependencies need "require" for NodeJS' own modules
       banner: {
         js: "import { createRequire as __cr } from 'node:module';const require=__cr(import.meta.url);",
@@ -39,6 +59,10 @@ export default plugjs({
               kind === 'entry-point' ? null : { path: './index.js', external: true },
             ),
         },
+        {
+          name: 'licenses',
+          setup: (build) => build.onEnd(({ metafile }) => writeLicenses(Object.keys(metafile!.inputs))),
+        },
       ],
     })
   },
@@ -47,7 +71,7 @@ export default plugjs({
   async test(): Promise<void> {
     banner('Running Tests')
     await rmrf('.coverage-data') // wipe existing coverage data
-    await tsc('test/tsconfig.json', { noEmit: true }) // type check our tests
+    await tsc('test/tsconfig.json') // type check our tests
     await find('**/*.test.*', { directory: 'test' }) // find all our test files
       .test({ coverageDir: '.coverage-data' }) // run tests
   },
