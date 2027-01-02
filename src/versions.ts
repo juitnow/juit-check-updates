@@ -14,7 +14,7 @@ export class VersionsCache {
 
   /** Return the available versions for a package, sorted */
   getVersions(name: string, npmrc: Record<string, any>, includePrerelease: boolean): Promise<string[]> {
-    const key = includePrerelease ? name + '+prerelease' : name
+    const key = JSON.stringify([fetch.pickRegistry(name, npmrc), name, includePrerelease])
 
     const cached = this._cache.get(key)
     if (cached) {

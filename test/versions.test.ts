@@ -44,6 +44,21 @@ describe('Versions Cache', () => {
     expect(registry.requests).toHaveLength(1)
   })
 
+  it('should keep versions separate across registries for the same package', async () => {
+    const other = await startRegistry({ 'test-dep': { '2.0.0': {} } })
+    try {
+      const cache = new VersionsCache()
+      const first = await cache.getVersions('test-dep', { registry: registry.url }, false)
+      const second = await cache.getVersions('test-dep', { registry: other.url }, false)
+
+      expect(first).toEqual(['1.10.0', '1.9.0', '1.0.0'])
+      expect(second).toEqual(['2.0.0'])
+      expect(other.requests).toHaveLength(1)
+    } finally {
+      other.close()
+    }
+  })
+
   it('should use the registry and token of a scope', async () => {
     const versions = await new VersionsCache().getVersions(
       '@test/scoped',
